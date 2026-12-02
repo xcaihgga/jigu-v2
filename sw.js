@@ -4,7 +4,7 @@
  *  - 业务数据一律保存在 localStorage，不经过网络、不经过 SW
  * 每次内容更新请把 CACHE 版本号加一（旧缓存会自动清理）
  */
-const CACHE = 'rehab-pwa-v1.2';
+const CACHE = 'rehab-pwa-v1.3';
 const CORE = [
   './',
   './index.html',

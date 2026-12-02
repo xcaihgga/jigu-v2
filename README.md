@@ -6,9 +6,13 @@
 
 ## 公网稳定访问地址
 
-**https://xcaihgga.github.io/jigu-v2/**
+**主地址：https://37mszpo7sl1ze5z6cfo.traesite.cn**
 
-部署在 GitHub Pages，长期有效。只要页面安装过（Service Worker 已缓存核心资源），即使断网也能正常打开使用；业务数据存于浏览器 localStore，不依赖网络、不随沙箱休眠丢失。
+备用镜像：https://xcaihgga.github.io/jigu-v2/
+
+两个地址内容相同，但**数据互不相通**（浏览器按域名隔离 localStorage）。请固定使用其中一个。
+
+只要页面安装过（Service Worker 已缓存核心资源），即使断网也能正常打开使用；业务数据存于浏览器 localStorage，不依赖网络。
 
 ## 移动端安装方式
 
@@ -31,7 +35,8 @@
 
 ```
 /workspace/
-├── index.html                 # 应用主入口（PWA）
+├── index.html                 # 应用主入口（PWA，JSX 已预编译内联）
+├── src/app.jsx                # 应用源码（组件与逻辑，改这里）
 ├── manifest.json              # PWA 清单：名称/图标/全屏配置
 ├── sw.js                      # Service Worker：离线缓存（网络优先）
 ├── icons/                     # PWA 图标（192 / 512 / maskable）
@@ -43,6 +48,7 @@
 ## 开发 / 部署
 
 - 本地预览：`python3 -m http.server 8080` 或 `npx serve .`
+- **修改应用逻辑**：编辑 `src/app.jsx`，用 Babel 8（`react` classic + `env`）编译后替换 `index.html` 内应用脚本，详见 CODE_WIKI「3.1.1 构建方式」。
 - 推送 `main` 分支即自动触发 GitHub Pages 部署（见 `.github/workflows/pages.yml`）。
 - **更换图标**：编辑 `scripts/gen_icons.js` 后 `node scripts/gen_icons.js` 重新生成，或直接替换 `icons/` 下同名文件。
 - **任何页面更新后请把 `sw.js` 中 `CACHE` 版本号 +1**，触发离线缓存刷新。

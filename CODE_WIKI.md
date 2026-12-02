@@ -7,7 +7,7 @@
 | 属性 | 说明 |
 |------|------|
 | 文件数 | 1 个 HTML 文件 + 1 个 ZIP 包 |
-| 技术栈 | React 18（UMD 内联）+ Babel standalone + Tailwind CSS 3（预编译内联） |
+| 技术栈 | React 18（UMD 内联）+ JSX 预编译 + Tailwind CSS 3（预编译内联） |
 | 运行方式 | 浏览器直接打开 HTML 文件即可，无需构建/服务器 |
 | 数据持久化 | `localStorage` |
 | 离线支持 | 完全离线，无网络依赖 |
@@ -25,7 +25,7 @@
     └── 康复师日程管理_离线版.html.zip   # 同上文件的压缩包（分发用）
 ```
 
-**说明：** 这是一个纯前端单文件应用。所有依赖（React、ReactDOM、Babel、Tailwind CSS）均通过 `<script>` 和 `<style>` 标签内联到 HTML 中，打开即用。
+**说明：** 这是一个纯前端单文件应用。React、ReactDOM、Tailwind CSS 均通过 `<script>` 和 `<style>` 标签内联到 HTML 中，打开即用。应用逻辑的 JSX 源码保存在 `src/app.jsx`，构建时预编译为 `React.createElement` 并内联进 `index.html`（页面运行时不加载 Babel）。
 
 ---
 
@@ -36,12 +36,31 @@
 | 层次 | 技术 | 版本 | 引入方式 |
 |------|------|------|----------|
 | UI 框架 | React / ReactDOM | 18.3.1 | `<script>` UMD 内联 |
-| 编译 | Babel standalone | - | `<script>` 内联，浏览器即时编译 JSX |
+| 编译 | JSX 预编译（Babel 8） | 8.0.4 | 构建期编译，运行时无需 Babel；源码见 `src/app.jsx` |
 | 样式 | Tailwind CSS | 3.4.19 | 预编译为纯 CSS 内联 |
 | 状态管理 | React Hooks | - | `useState` / `useEffect` / `useCallback` / `useMemo` / `useRef` |
 | 存储 | Web Storage API | - | `localStorage` + `sessionStorage` |
 | 音频 | Web Audio API | - | 原生 `AudioContext` 生成提醒蜂鸣 |
 | PWA | Web App Manifest | - | 内联为 data URI |
+
+### 3.1.1 构建方式（修改源码后必读）
+
+`index.html` 中的 JSX 是预编译产物，**不要直接改 `index.html` 里的应用脚本**。修改流程：
+
+1. 编辑 `src/app.jsx`；
+2. 用 Babel 8 以 `react(classic) + env` 两个 preset 编译；
+3. 把编译结果替换 `index.html` 中 `<script>`（L2257 起）到 `</script>`（L5471）之间的内容；
+4. 把 `sw.js` 的 `CACHE` 版本号 +1，否则老用户手机上仍是旧缓存。
+
+参考命令：
+
+```bash
+npx --yes @babel/cli@8 src/app.jsx \
+  --presets @babel/preset-react,@babel/preset-env \
+  --no-babelrc -o /tmp/app.compiled.js
+```
+
+（`@babel/preset-react` 默认 classic runtime，产物使用 `React.createElement`，与页面现有 UMD React 匹配。）
 
 ### 3.2 架构模式
 
@@ -317,7 +336,7 @@ downloadFile(.csv)
 |------|------|------|
 | React | 18.3.1 | UI 框架（UMD 构建） |
 | ReactDOM | 18.3.1 | DOM 渲染 |
-| Babel standalone | - | 浏览器端 JSX → JS 编译 |
+| JSX 预编译（Babel 8，构建期） | 8.0.4 | 将 `src/app.jsx` 编译为 `React.createElement`，页面不再加载 |
 | Tailwind CSS | 3.4.19 | 原子化 CSS 样式（预编译） |
 
 ### 7.2 组件依赖关系图
@@ -423,36 +442,18 @@ cd /workspace && npx serve .
 
 ## 十、代码行号索引
 
-| 模块 | 起始行 | 结束行 | 大小 |
-|------|--------|--------|------|
-| Tailwind CSS（预编译） | L17 | L2148 | ~2130 行 |
-| React / ReactDOM（UMD） | L2150 | L2249 | ~100 行 |
-| Babel standalone | L2251 | L2252 | ~2 行 |
-| **用户代码起始** | **L2253** | - | - |
-| 工具函数（日期/ID/存储） | L2264 | L2353 | ~90 行 |
-| 提醒/声音工具函数 | L2356 | L2425 | ~70 行 |
-| 导出/导入工具函数 | L2430 | L2533 | ~105 行 |
-| TimePickerDialog | L2538 | L2623 | ~85 行 |
-| TimePicker | L2629 | L2640 | ~12 行 |
-| GenderSelect | L2646 | L2655 | ~10 行 |
-| PatientFormModal | L2662 | L2783 | ~122 行 |
-| PatientItem | L2791 | L2837 | ~47 行 |
-| ConfirmModal | L2844 | L2861 | ~18 行 |
-| DailyRevenueBar | L2867 | L2884 | ~18 行 |
-| PatientSchedule | L2891 | ~L3020 | ~130 行 |
-| TodoList | L3021 | L3121 | ~101 行 |
-| ReminderModal | L3122 | L3187 | ~66 行 |
-| ReminderSettingsModal | L3188 | L3359 | ~172 行 |
-| MonthlyRevenuePanel | L3360 | L3392 | ~33 行 |
-| TabNav | L3393 | L3411 | ~19 行 |
-| DateSelector | L3417 | L3445 | ~29 行 |
-| DayPreviewModal | L3451 | L3530 | ~80 行 |
-| CalendarView | L3536 | ~L3683 | ~148 行 |
-| Toast | L3684 | L3703 | ~20 行 |
-| DataSyncButtons | L3704 | L3742 | ~39 行 |
-| PWAInstallBanner | L3743 | L3786 | ~44 行 |
-| **App 根组件** | **L3792** | L4216 | **~425 行** |
-| 渲染入口 | L4221 | L4221 | 1 行 |
+> 注意：应用逻辑已预编译为单行 JS，`index.html` 内不再保留可读的组件源码。组件的可读源码全部在 `src/app.jsx`，按组件名搜索即可。
+
+| 模块 | index.html 位置 | 说明 |
+|------|--------|------|
+| `<head>` + meta + PWA 引用 | L1–L21 | manifest、图标、iOS 全屏配置 |
+| Tailwind CSS（预编译） | L22–L1953 | 内联样式与动画 |
+| React（UMD） | L1956–L1987 | 生产版，内联 |
+| ReactDOM（UMD） | L1988–L2255 | 生产版，内联 |
+| **应用脚本（预编译）** | **L2257–L5471** | 由 `src/app.jsx` 编译，单行压缩后内联 |
+| Service Worker 注册 | L5474–L5482 | `./sw.js`，作用域 `./` |
+
+**组件清单（源码位置见 `src/app.jsx`）：** 工具函数（日期/ID/存储）、提醒/声音、导出/导入、TimePickerDialog、TimePicker、GenderSelect、PatientFormModal、PatientItem、ConfirmModal、DailyRevenueBar、PatientSchedule、TodoList、ReminderModal、ReminderSettingsModal、MonthlyRevenuePanel、TabNav、DateSelector、DayPreviewModal、CalendarView、Toast、DataSyncButtons、PWAInstallBanner、App。
 
 ---
 
